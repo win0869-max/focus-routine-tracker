@@ -1,4 +1,4 @@
-const CACHE_NAME = "focus-routine-v1";
+const CACHE_NAME = "focus-routine-v2";
 const ASSETS = [
   "./",
   "./index.html",
