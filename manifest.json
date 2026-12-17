@@ -1,0 +1,18 @@
+{
+  "name": "포커스 루틴 · 집중 시간 및 루틴 트래커",
+  "short_name": "포커스 루틴",
+  "description": "외부 서버 없이 기기에서만 동작하는 뽀모도로 집중 타이머 및 일일 루틴 트래커",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f3f4f8",
+  "theme_color": "#2e3a87",
+  "icons": [
+    {
+      "src": "./icon.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

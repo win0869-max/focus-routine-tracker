@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#2E3A87" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="포커스 루틴" />
+  <title>포커스 루틴 · 집중 시간 및 루틴 트래커</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icon.png" />
+  <link rel="apple-touch-icon" href="./icon.png" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 상단 헤더 -->
+    <header class="app-header">
+      <div class="brand">
+        <img src="./icon.png" alt="포커스 루틴 아이콘" class="brand-icon" />
+        <div>
+          <h1 class="brand-title" id="headerTitle">집중 타이머</h1>
+          <p class="brand-sub" id="todayDateText">오늘</p>
+        </div>
+      </div>
+      <div class="local-badge" title="모든 데이터는 이 기기에만 저장됩니다">
+        <span class="dot"></span>로컬 저장
+      </div>
+    </header>
+
+    <!-- 메인 스크롤 영역 (각 화면은 section.view로 구분) -->
+    <main class="app-main">
+      <!-- 1. 홈 화면: 집중 타이머 -->
+      <section id="view-home" class="view active" aria-label="집중 타이머 홈">
+        <!-- 모드 선택 탭 -->
+        <div class="mode-tabs" role="tablist" aria-label="타이머 모드">
+          <button class="mode-tab active" data-mode="focus" role="tab" aria-selected="true">집중</button>
+          <button class="mode-tab" data-mode="short" role="tab" aria-selected="false">짧은 휴식</button>
+          <button class="mode-tab" data-mode="long" role="tab" aria-selected="false">긴 휴식</button>
+        </div>
+
+        <!-- 원형 타이머 카드 -->
+        <div class="card timer-card">
+          <div class="ring-wrap">
+            <svg class="progress-ring" viewBox="0 0 240 240" aria-hidden="true">
+              <circle class="ring-track" cx="120" cy="120" r="102"></circle>
+              <circle class="ring-progress" id="ringProgress" cx="120" cy="120" r="102"></circle>
+            </svg>
+            <div class="timer-center">
+              <span class="timer-label" id="timerLabel">집중 시간</span>
+              <span class="timer-display" id="timerDisplay">25:00</span>
+              <span class="timer-hint" id="timerHint">시작 버튼을 눌러 집중을 시작하세요</span>
+            </div>
+          </div>
+
+          <div class="timer-controls">
+            <button id="btnReset" class="btn btn-secondary" type="button" aria-label="타이머 초기화">
+              초기화
+            </button>
+            <button id="btnToggle" class="btn btn-primary" type="button">
+              시작
+            </button>
+            <button id="btnComplete" class="btn btn-amber" type="button" aria-label="현재 세션 완료 기록">
+              완료
+            </button>
+          </div>
+        </div>
+
+        <!-- 오늘의 요약 -->
+        <div class="summary-grid">
+          <div class="card stat-mini">
+            <span class="stat-label">완료 세션</span>
+            <strong class="stat-value" id="todaySessions">0회</strong>
+          </div>
+          <div class="card stat-mini">
+            <span class="stat-label">오늘 집중</span>
+            <strong class="stat-value" id="todayMinutes">0분</strong>
+          </div>
+          <div class="card stat-mini">
+            <span class="stat-label">루틴 달성</span>
+            <strong class="stat-value accent-amber" id="todayRoutineRate">0%</strong>
+          </div>
+        </div>
+
+        <!-- 빠른 화면 이동 -->
+        <div class="quick-links">
+          <button class="quick-card" type="button" data-go="routines">
+            <span class="quick-icon">✓</span>
+            <span class="quick-text">
+              <strong>오늘의 루틴</strong>
+              <small id="quickRoutineSub">습관 체크하기</small>
+            </span>
+            <span class="quick-arrow">›</span>
+          </button>
+          <button class="quick-card" type="button" data-go="stats">
+            <span class="quick-icon amber">▤</span>
+            <span class="quick-text">
+              <strong>주간 통계</strong>
+              <small>최근 7일 집중 기록</small>
+            </span>
+            <span class="quick-arrow">›</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 2. 루틴 화면: 일일 습관 체크 -->
+      <section id="view-routines" class="view" aria-label="일일 루틴">
+        <div class="card progress-card">
+          <div class="progress-head">
+            <span>오늘의 루틴 달성률</span>
+            <strong id="routineProgressText">0 / 0 (0%)</strong>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="routineProgressFill" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <!-- 새 루틴 추가 폼 -->
+        <form id="routineForm" class="card routine-form">
+          <input
+            type="text"
+            id="routineInput"
+            placeholder="새 루틴 입력 (예: 물 1잔 마시기, 영단어 20개)"
+            maxlength="40"
+            required
+          />
+          <select id="routineCategory" aria-label="루틴 분류">
+            <option value="학습">학습</option>
+            <option value="건강">건강</option>
+            <option value="생활">생활</option>
+            <option value="업무">업무</option>
+          </select>
+          <button type="submit" class="btn btn-primary btn-sm">추가</button>
+        </form>
+
+        <!-- 루틴 목록 -->
+        <ul id="routineList" class="routine-list"></ul>
+        <p id="routineEmpty" class="empty-note hidden">아직 등록된 루틴이 없습니다. 위에서 추가해 보세요.</p>
+      </section>
+
+      <!-- 3. 통계 화면: 로컬 기록 분석 -->
+      <section id="view-stats" class="view" aria-label="집중 통계">
+        <div class="summary-grid">
+          <div class="card stat-mini">
+            <span class="stat-label">7일 총 집중</span>
+            <strong class="stat-value" id="weekTotalMin">0분</strong>
+          </div>
+          <div class="card stat-mini">
+            <span class="stat-label">7일 세션</span>
+            <strong class="stat-value" id="weekTotalSessions">0회</strong>
+          </div>
+          <div class="card stat-mini">
+            <span class="stat-label">연속 달성</span>
+            <strong class="stat-value accent-amber" id="bestStreak">0일</strong>
+          </div>
+        </div>
+
+        <div class="card chart-card">
+          <div class="card-head">
+            <h2>최근 7일 집중 시간 (분)</h2>
+          </div>
+          <div class="bar-chart" id="weeklyChart"></div>
+        </div>
+
+        <div class="card log-card">
+          <div class="card-head">
+            <h2>최근 기록</h2>
+            <span class="muted-small" id="logCountText">0건</span>
+          </div>
+          <ul id="sessionLogList" class="log-list"></ul>
+          <p id="logEmpty" class="empty-note hidden">아직 완료된 집중 기록이 없습니다.</p>
+        </div>
+      </section>
+
+      <!-- 4. 메뉴 화면: 탐색 · 설정 · 데이터 관리 -->
+      <section id="view-menu" class="view" aria-label="메뉴 및 설정">
+        <div class="card menu-nav-card">
+          <h2 class="section-title">화면 이동</h2>
+          <div class="menu-list">
+            <button class="menu-row" type="button" data-go="home">
+              <span>⏱ 홈 (집중 타이머)</span><span class="quick-arrow">›</span>
+            </button>
+            <button class="menu-row" type="button" data-go="routines">
+              <span>✓ 루틴 (일일 습관)</span><span class="quick-arrow">›</span>
+            </button>
+            <button class="menu-row" type="button" data-go="stats">
+              <span>▤ 통계 (주간 기록)</span><span class="quick-arrow">›</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="card settings-card">
+          <h2 class="section-title">타이머 설정 (분)</h2>
+          <div class="setting-row">
+            <label for="setFocusMin">집중 시간</label>
+            <input type="number" id="setFocusMin" min="1" max="120" value="25" />
+          </div>
+          <div class="setting-row">
+            <label for="setShortMin">짧은 휴식</label>
+            <input type="number" id="setShortMin" min="1" max="30" value="5" />
+          </div>
+          <div class="setting-row">
+            <label for="setLongMin">긴 휴식</label>
+            <input type="number" id="setLongMin" min="1" max="60" value="15" />
+          </div>
+          <div class="setting-row">
+            <label for="setSound">완료 알림음</label>
+            <input type="checkbox" id="setSound" class="toggle-check" checked />
+          </div>
+          <button id="btnSaveSettings" class="btn btn-primary btn-full" type="button">
+            설정 저장
+          </button>
+        </div>
+
+        <div class="card data-card">
+          <h2 class="section-title">로컬 데이터 관리</h2>
+          <p class="help-text">외부 서버를 사용하지 않으므로, 기기 변경 전 JSON 백업을 권장합니다.</p>
+          <div class="data-actions">
+            <button id="btnExport" class="btn btn-secondary" type="button">백업 저장 (JSON)</button>
+            <label class="btn btn-secondary file-btn">
+              백업 불러오기
+              <input type="file" id="inputImport" accept="application/json" hidden />
+            </label>
+          </div>
+          <button id="btnClearAll" class="btn btn-danger btn-full" type="button">
+            모든 데이터 초기화
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- 하단 고정 탐색 바: 메뉴 · 홈 · 뒤로가기 -->
+    <nav class="bottom-nav" aria-label="기본 탐색">
+      <button class="nav-btn" type="button" data-nav="menu" id="navMenu">
+        <span class="nav-icon">☰</span>
+        <span class="nav-label">메뉴</span>
+      </button>
+      <button class="nav-btn active" type="button" data-nav="home" id="navHome">
+        <span class="nav-icon">⌂</span>
+        <span class="nav-label">홈</span>
+      </button>
+      <button class="nav-btn" type="button" data-nav="back" id="navBack">
+        <span class="nav-icon">←</span>
+        <span class="nav-label">뒤로가기</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- 앱 종료 확인 모달 (홈에서 뒤로가기 눌렀을 때) -->
+  <div id="exitModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="exitTitle">
+    <div class="modal-box">
+      <h3 id="exitTitle">앱을 종료할까요?</h3>
+      <p>홈 화면에서 뒤로가기를 누르셨습니다. 브라우저 탭을 닫으면 앱이 종료됩니다.</p>
+      <div class="modal-actions">
+        <button id="btnExitCancel" class="btn btn-secondary" type="button">계속 사용</button>
+        <button id="btnExitConfirm" class="btn btn-primary" type="button">종료하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 토스트 알림 -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
